@@ -1,16 +1,34 @@
-import { Plus, TextT, Quotes, ListBullets, Lightbulb, TrashSimple, CaretUp, CaretDown } from '@phosphor-icons/react'
+import { useState } from 'react'
+import {
+  Plus,
+  TextT,
+  Quotes,
+  ListBullets,
+  Lightbulb,
+  TrashSimple,
+  CaretUp,
+  CaretDown,
+  VideoCamera,
+  Image as ImageIcon,
+  UploadSimple,
+  CircleNotch,
+} from '@phosphor-icons/react'
 import type { LessonBlock, LessonSection, SectionKind } from '../../store/types'
 import { Field, IconButton } from '../../components/ui'
-import { uid, cn } from '../../lib/utils'
+import { VideoFrame } from '../../components/Media'
+import { uid, cn, fileToScaledDataURL } from '../../lib/utils'
 
 const KINDS: { kind: SectionKind; label: string; icon: any }[] = [
   { kind: 'text', label: 'Текст', icon: TextT },
   { kind: 'callout', label: 'Акцент', icon: Lightbulb },
   { kind: 'list', label: 'Список', icon: ListBullets },
   { kind: 'quote', label: 'Цитата', icon: Quotes },
+  { kind: 'video', label: 'Видео', icon: VideoCamera },
+  { kind: 'image', label: 'Картинка', icon: ImageIcon },
 ]
 
 export function LessonEditor({ block, onChange }: { block: LessonBlock; onChange: (b: LessonBlock) => void }) {
+  const [busyId, setBusyId] = useState<string | null>(null)
   const patch = (p: Partial<LessonBlock>) => onChange({ ...block, ...p })
   const setSection = (id: string, p: Partial<LessonSection>) =>
     patch({ sections: block.sections.map((s) => (s.id === id ? { ...s, ...p } : s)) })
@@ -25,6 +43,22 @@ export function LessonEditor({ block, onChange }: { block: LessonBlock; onChange
     ;[sections[i], sections[to]] = [sections[to], sections[i]]
     patch({ sections })
   }
+
+  const onUpload = async (id: string, file?: File | null) => {
+    if (!file) return
+    setBusyId(id)
+    try {
+      const url = await fileToScaledDataURL(file)
+      setSection(id, { url })
+    } catch {
+      alert('Не удалось загрузить изображение')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const hasTitle = (k: SectionKind) => k !== 'quote'
+  const hasBody = (k: SectionKind) => k === 'text' || k === 'callout' || k === 'quote'
 
   return (
     <div className="space-y-5">
@@ -79,7 +113,7 @@ export function LessonEditor({ block, onChange }: { block: LessonBlock; onChange
               </div>
             </div>
 
-            {s.kind !== 'quote' && (
+            {hasTitle(s.kind) && (
               <input
                 className="input mb-2 bg-surface font-semibold"
                 placeholder="Заголовок (необязательно)"
@@ -88,7 +122,16 @@ export function LessonEditor({ block, onChange }: { block: LessonBlock; onChange
               />
             )}
 
-            {s.kind === 'list' ? (
+            {hasBody(s.kind) && (
+              <textarea
+                className="input min-h-[84px] resize-y bg-surface leading-relaxed"
+                placeholder={s.kind === 'quote' ? 'Текст цитаты…' : 'Текст блока…'}
+                value={s.body}
+                onChange={(e) => setSection(s.id, { body: e.target.value })}
+              />
+            )}
+
+            {s.kind === 'list' && (
               <div className="space-y-2">
                 {(s.items ?? []).map((it, idx) => (
                   <div key={idx} className="flex items-center gap-2">
@@ -118,13 +161,75 @@ export function LessonEditor({ block, onChange }: { block: LessonBlock; onChange
                   <Plus size={13} weight="bold" /> Добавить пункт
                 </button>
               </div>
-            ) : (
-              <textarea
-                className="input min-h-[84px] resize-y bg-surface leading-relaxed"
-                placeholder={s.kind === 'quote' ? 'Текст цитаты…' : 'Текст блока…'}
-                value={s.body}
-                onChange={(e) => setSection(s.id, { body: e.target.value })}
-              />
+            )}
+
+            {s.kind === 'video' && (
+              <div className="space-y-2">
+                <input
+                  className="input bg-surface"
+                  placeholder="Ссылка на видео: YouTube, Vimeo или .mp4"
+                  value={s.url ?? ''}
+                  onChange={(e) => setSection(s.id, { url: e.target.value })}
+                />
+                {s.url && (
+                  <div className="aspect-video overflow-hidden rounded-xl bg-black ring-1 ring-[color:var(--line)]">
+                    <VideoFrame url={s.url} />
+                  </div>
+                )}
+                <input
+                  className="input bg-surface text-[13px]"
+                  placeholder="Подпись (необязательно)"
+                  value={s.caption ?? ''}
+                  onChange={(e) => setSection(s.id, { caption: e.target.value })}
+                />
+                <p className="text-xs text-faint">Вставьте ссылку с YouTube / Vimeo или прямую ссылку на .mp4</p>
+              </div>
+            )}
+
+            {s.kind === 'image' && (
+              <div className="space-y-2">
+                {s.url ? (
+                  <div className="relative overflow-hidden rounded-xl ring-1 ring-[color:var(--line)]">
+                    <img src={s.url} alt="" className="max-h-72 w-full bg-black/[0.02] object-contain" />
+                    <button
+                      onClick={() => setSection(s.id, { url: '' })}
+                      className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-colors hover:bg-black/75"
+                    >
+                      <TrashSimple size={14} weight="bold" />
+                    </button>
+                  </div>
+                ) : (
+                  <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[color:var(--line)] bg-surface py-8 transition-colors hover:border-accent/40">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => onUpload(s.id, e.target.files?.[0])}
+                    />
+                    {busyId === s.id ? (
+                      <CircleNotch size={22} weight="bold" className="animate-spin text-accent-ink" />
+                    ) : (
+                      <UploadSimple size={22} weight="bold" className="text-accent-ink" />
+                    )}
+                    <span className="text-[13px] font-bold text-ink">Загрузить изображение или скриншот</span>
+                    <span className="text-xs text-faint">PNG, JPG — сожмём автоматически</span>
+                  </label>
+                )}
+                {!(s.url ?? '').startsWith('data:') && (
+                  <input
+                    className="input bg-surface"
+                    placeholder="или вставьте URL картинки"
+                    value={s.url ?? ''}
+                    onChange={(e) => setSection(s.id, { url: e.target.value })}
+                  />
+                )}
+                <input
+                  className="input bg-surface text-[13px]"
+                  placeholder="Подпись (необязательно)"
+                  value={s.caption ?? ''}
+                  onChange={(e) => setSection(s.id, { caption: e.target.value })}
+                />
+              </div>
             )}
           </div>
         ))}

@@ -15,6 +15,7 @@ import {
 import { useStore } from '../../store/store'
 import { blockUnlocked, currentBlockIndex, progressPct, statusOf } from '../../store/selectors'
 import { Button, StatusPill } from '../../components/ui'
+import { VideoFrame } from '../../components/Media'
 import { TestRunner } from './TestRunner'
 import { cn, fmtDate } from '../../lib/utils'
 import type { LessonBlock } from '../../store/types'
@@ -59,6 +60,34 @@ function LessonView({ block }: { block: LessonBlock }) {
                 ))}
               </ul>
             </div>
+          )
+        }
+        if (s.kind === 'image') {
+          return (
+            <figure key={s.id} className="space-y-2">
+              {s.title && <h3 className="text-[15px] font-extrabold text-ink">{s.title}</h3>}
+              {s.url ? (
+                <div className="overflow-hidden rounded-2xl bg-black/[0.02] ring-1 ring-[color:var(--line)]">
+                  <img src={s.url} alt={s.caption || s.title || ''} className="w-full object-contain" />
+                </div>
+              ) : (
+                <div className="grid h-40 place-items-center rounded-2xl bg-black/[0.02] text-sm text-faint ring-1 ring-[color:var(--line)]">
+                  Изображение не задано
+                </div>
+              )}
+              {s.caption && <figcaption className="text-center text-[13px] text-muted">{s.caption}</figcaption>}
+            </figure>
+          )
+        }
+        if (s.kind === 'video') {
+          return (
+            <figure key={s.id} className="space-y-2">
+              {s.title && <h3 className="text-[15px] font-extrabold text-ink">{s.title}</h3>}
+              <div className="aspect-video overflow-hidden rounded-2xl bg-black ring-1 ring-[color:var(--line)]">
+                <VideoFrame url={s.url} />
+              </div>
+              {s.caption && <figcaption className="text-center text-[13px] text-muted">{s.caption}</figcaption>}
+            </figure>
           )
         }
         return (

@@ -24,7 +24,7 @@ export interface TestSettings {
   timeLimitMin: number | null
 }
 
-export type SectionKind = 'text' | 'callout' | 'list' | 'quote'
+export type SectionKind = 'text' | 'callout' | 'list' | 'quote' | 'video' | 'image'
 
 export interface LessonSection {
   id: string
@@ -32,6 +32,8 @@ export interface LessonSection {
   title?: string
   body: string
   items?: string[]
+  url?: string // видео (YouTube/Vimeo/.mp4) или картинка (URL или data:)
+  caption?: string // подпись под медиа
 }
 
 export interface LessonBlock {

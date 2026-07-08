@@ -46,3 +46,42 @@ export function plural(n: number, one: string, few: string, many: string): strin
 export function clamp(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, n))
 }
+
+export type VideoSource = { type: 'youtube' | 'vimeo' | 'file' | 'none'; src: string }
+
+/** Normalize a pasted video URL into an embeddable source. */
+export function videoEmbed(url?: string): VideoSource {
+  const u = (url ?? '').trim()
+  if (!u) return { type: 'none', src: '' }
+  const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/)
+  if (yt) return { type: 'youtube', src: `https://www.youtube.com/embed/${yt[1]}` }
+  const vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)/)
+  if (vm) return { type: 'vimeo', src: `https://player.vimeo.com/video/${vm[1]}` }
+  return { type: 'file', src: u }
+}
+
+/** Read an image File, downscale it, and return a compact data URL (keeps localStorage small). */
+export function fileToScaledDataURL(file: File, maxW = 1280, quality = 0.82): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onerror = reject
+    reader.onload = () => {
+      const src = reader.result as string
+      const img = new window.Image()
+      img.onerror = reject
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.width)
+        if (scale === 1 && src.length < 400_000) return resolve(src)
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.round(img.width * scale)
+        canvas.height = Math.round(img.height * scale)
+        const ctx = canvas.getContext('2d')
+        if (!ctx) return resolve(src)
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+        resolve(canvas.toDataURL('image/jpeg', quality))
+      }
+      img.src = src
+    }
+    reader.readAsDataURL(file)
+  })
+}

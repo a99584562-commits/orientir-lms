@@ -1,5 +1,36 @@
 import type { Assignment, Course, Department, Employee } from './types'
 
+// Демо-видео (прямой mp4) и inline-SVG «скриншот портала» — чтобы медиа-блоки были видны из коробки.
+const WELCOME_VIDEO = 'https://www.w3schools.com/html/mov_bbb.mp4'
+
+const PORTAL_SHOT =
+  'data:image/svg+xml;charset=utf-8,' +
+  encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='700' viewBox='0 0 1200 700' font-family='Manrope,Segoe UI,Arial,sans-serif'>
+      <defs><linearGradient id='acc' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#635BFF'/><stop offset='1' stop-color='#9B7BFF'/></linearGradient></defs>
+      <rect width='1200' height='700' rx='24' fill='#ECEEF7'/>
+      <rect x='48' y='40' width='1104' height='620' rx='18' fill='#FFFFFF'/>
+      <rect x='48' y='40' width='1104' height='56' rx='18' fill='#F6F7FC'/>
+      <circle cx='84' cy='68' r='7' fill='#FF6B6B'/><circle cx='108' cy='68' r='7' fill='#FDBA3B'/><circle cx='132' cy='68' r='7' fill='#2DD4A7'/>
+      <rect x='170' y='56' width='460' height='26' rx='13' fill='#FFFFFF' stroke='#E6E8F3'/>
+      <text x='190' y='74' font-size='15' fill='#9AA0BD'>portal.company.ru</text>
+      <rect x='48' y='96' width='250' height='564' fill='#FBFBFE'/>
+      <rect x='78' y='128' width='42' height='42' rx='12' fill='url(#acc)'/>
+      <rect x='132' y='140' width='96' height='14' rx='7' fill='#C7CADB'/>
+      <rect x='78' y='206' width='190' height='40' rx='11' fill='#EEECFF'/><rect x='98' y='220' width='120' height='12' rx='6' fill='#7C74F2'/>
+      <rect x='98' y='276' width='150' height='12' rx='6' fill='#C7CADB'/><rect x='98' y='320' width='130' height='12' rx='6' fill='#C7CADB'/><rect x='98' y='364' width='140' height='12' rx='6' fill='#C7CADB'/>
+      <rect x='330' y='128' width='280' height='22' rx='11' fill='#2A2C42'/><rect x='330' y='162' width='180' height='12' rx='6' fill='#B9BDD1'/>
+      <rect x='1000' y='126' width='120' height='34' rx='17' fill='url(#acc)'/>
+      <rect x='330' y='214' width='250' height='120' rx='16' fill='#F6F7FC'/><rect x='356' y='240' width='40' height='40' rx='11' fill='#EEECFF'/><rect x='356' y='294' width='150' height='20' rx='8' fill='#2A2C42'/>
+      <rect x='602' y='214' width='250' height='120' rx='16' fill='#F6F7FC'/><rect x='628' y='240' width='40' height='40' rx='11' fill='#E3F5EE'/><rect x='628' y='294' width='150' height='20' rx='8' fill='#2A2C42'/>
+      <rect x='874' y='214' width='246' height='120' rx='16' fill='#F6F7FC'/><rect x='900' y='240' width='40' height='40' rx='11' fill='#FBE9EC'/><rect x='900' y='294' width='150' height='20' rx='8' fill='#2A2C42'/>
+      <rect x='330' y='364' width='790' height='266' rx='16' fill='#F6F7FC'/>
+      <g fill='#FFFFFF'><rect x='354' y='392' width='742' height='48' rx='10'/><rect x='354' y='452' width='742' height='48' rx='10'/><rect x='354' y='512' width='742' height='48' rx='10'/><rect x='354' y='572' width='742' height='48' rx='10'/></g>
+      <g fill='#C7CADB'><rect x='378' y='410' width='150' height='12' rx='6'/><rect x='378' y='470' width='190' height='12' rx='6'/><rect x='378' y='530' width='160' height='12' rx='6'/><rect x='378' y='590' width='180' height='12' rx='6'/></g>
+      <g fill='url(#acc)'><rect x='980' y='406' width='92' height='20' rx='10' opacity='0.85'/><rect x='980' y='466' width='92' height='20' rx='10' opacity='0.5'/><rect x='980' y='526' width='92' height='20' rx='10' opacity='0.85'/><rect x='980' y='586' width='92' height='20' rx='10' opacity='0.5'/></g>
+    </svg>`,
+  )
+
 export const departments: Department[] = [
   { id: 'd-hr', name: 'Онбординг и HR' },
   { id: 'd-sales', name: 'Продажи' },
@@ -32,6 +63,14 @@ export const courses: Course[] = [
             kind: 'text',
             title: 'Кто мы',
             body: 'Мы помогаем бизнесу расти через понятные процессы и заботу о клиенте. За последние 3 года команда выросла втрое, а клиентов стало более 400. Ты — часть этого роста.',
+          },
+          {
+            id: 's-video',
+            kind: 'video',
+            title: 'Приветствие от руководителя',
+            body: '',
+            url: WELCOME_VIDEO,
+            caption: 'Короткое видео-приветствие (демо-ролик)',
           },
           {
             id: 's2',
@@ -163,6 +202,14 @@ export const courses: Course[] = [
             kind: 'text',
             title: 'Где мы работаем',
             body: 'Основная рабочая среда — корпоративный портал. В нём задачи, база знаний, чаты и CRM. Доступы выдаёт руководитель в первый день.',
+          },
+          {
+            id: 's-shot',
+            kind: 'image',
+            title: 'Так выглядит рабочий стол портала',
+            body: '',
+            url: PORTAL_SHOT,
+            caption: 'Главный экран корпоративного портала',
           },
           {
             id: 's2',
